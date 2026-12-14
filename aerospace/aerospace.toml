@@ -1,0 +1,94 @@
+start-at-login = true
+after-login-command = []
+after-startup-command = [
+  'exec-and-forget /opt/homebrew/bin/borders active_color=0xff373737 inactive_color=0xff000000 width=2.0'
+]
+
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+accordion-padding = 0
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+automatically-unhide-macos-hidden-apps = false
+
+[gaps]
+inner.horizontal = 12
+inner.vertical = 10
+outer.left = 10
+outer.right = 10
+outer.top = 10
+outer.bottom = 10
+
+[key-mapping]
+preset = 'qwerty'
+
+# Command is intentionally used as the dwm-style window-manager modifier.
+# These bindings override macOS shortcuts such as Cmd-T, Cmd-W, Cmd-F, Cmd-H,
+# Cmd-L, and Cmd-Tab.
+[mode.main.binding]
+# Launchers (dwm Mod+t, Mod+w)
+cmd-t = 'exec-and-forget open -a Rex'
+cmd-w = 'exec-and-forget open -a "Google Chrome"'
+
+# Stack focus (dwm Mod+j/k) and resize (dwm Mod+h/l)
+cmd-j = 'focus dfs-next'
+cmd-k = 'focus dfs-prev'
+cmd-h = 'resize smart -50'
+cmd-l = 'resize smart +50'
+cmd-enter = 'move left'
+
+# Move windows (dwm Mod+Shift+h/j/k/l)
+cmd-shift-h = 'move left'
+cmd-shift-j = 'move down'
+cmd-shift-k = 'move up'
+cmd-shift-l = 'move right'
+
+# Fullscreen, floating, and layouts (dwm Mod+f)
+cmd-f = 'fullscreen'
+cmd-shift-space = 'layout floating tiling'
+cmd-slash = 'layout tiles horizontal vertical'
+cmd-shift-m = 'layout accordion horizontal vertical'
+
+# Workspaces (dwm Mod+1..9, Mod+Shift+1..9, Mod+Tab)
+cmd-1 = 'workspace 1'
+cmd-2 = 'workspace 2'
+cmd-3 = 'workspace 3'
+cmd-4 = 'workspace 4'
+cmd-5 = 'workspace 5'
+cmd-6 = 'workspace 6'
+cmd-7 = 'workspace 7'
+cmd-8 = 'workspace 8'
+cmd-9 = 'workspace 9'
+
+cmd-shift-1 = 'move-node-to-workspace 1'
+cmd-shift-2 = 'move-node-to-workspace 2'
+cmd-shift-3 = 'move-node-to-workspace 3'
+cmd-shift-4 = 'move-node-to-workspace 4'
+cmd-shift-5 = 'move-node-to-workspace 5'
+cmd-shift-6 = 'move-node-to-workspace 6'
+cmd-shift-7 = 'move-node-to-workspace 7'
+cmd-shift-8 = 'move-node-to-workspace 8'
+cmd-shift-9 = 'move-node-to-workspace 9'
+
+cmd-tab = 'workspace-back-and-forth'
+
+# Multi-monitor (dwm Mod+,/. and Mod+Shift+,/.)
+cmd-comma = 'focus-monitor --wrap-around prev'
+cmd-period = 'focus-monitor --wrap-around next'
+cmd-shift-comma = 'move-node-to-monitor --wrap-around prev'
+cmd-shift-period = 'move-node-to-monitor --wrap-around next'
+cmd-shift-e = 'move-workspace-to-monitor --wrap-around next'
+
+cmd-shift-semicolon = 'mode service'
+
+[mode.service.binding]
+esc = ['reload-config', 'mode main']
+c = ['exec-and-forget ~/.local/bin/switch-layout toggle', 'mode main']
+r = ['flatten-workspace-tree', 'mode main']
+f = ['layout floating tiling', 'mode main']
+backspace = ['close-all-windows-but-current', 'mode main']
+cmd-shift-h = ['join-with left', 'mode main']
+cmd-shift-j = ['join-with down', 'mode main']
+cmd-shift-k = ['join-with up', 'mode main']
+cmd-shift-l = ['join-with right', 'mode main']

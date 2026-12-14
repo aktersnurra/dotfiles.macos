@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:$HOME/.local/share/mise/shims:$PATH"
+
+self_block="${REX_BLOCK:-}"
+
+build_entries() {
+  local sessions_json
+  sessions_json="$(rex ls --json)"
+  while IFS=$'\t' read -r sid slabel; do
+    [ -n "$sid" ] || continue
+    rex session inspect "$sid" --json 2>/dev/null | jq -r --arg sid "$sid" --arg slabel "$slabel" --arg self "$self_block" '
+      .active_window_id as $active
+      | (.windows // [])[]
+      | ([.. | objects | .block_id? | select(type == "string" and . != $self)]) as $other_blocks
+      | (if (.focused_block_id // "") != "" and .focused_block_id != $self then .focused_block_id else ($other_blocks[0] // "") end) as $preview_block
+      | [
+          $sid,
+          .window_id,
+          $preview_block,
+          (
+            (if .window_id == $active then "* " else "  " end)
+            + $slabel + " / " + (.label // .window_id)
+          )
+        ]
+      | @tsv
+    '
+  done < <(jq -r '(.sessions // [])[] | [.session_id, (.label // .session_id)] | @tsv' <<<"$sessions_json")
+}
+
+entries="$(build_entries)"
+if [ -z "$entries" ]; then
+  printf 'No Rex sessions found.\n' >&2
+  exit 1
+fi
+
+rex_bin="$(command -v rex)"
+
+selection="$(
+  printf '%s\n' "$entries" | fzf \
+    --ansi \
+    --layout=reverse \
+    --border=rounded \
+    --prompt='rex> ' \
+    --header='Enter: jump to session/tab  Esc / Alt+Shift+S: close' \
+    --delimiter=$'\t' \
+    --with-nth=4 \
+    --preview="if [ -n {3} ]; then '$rex_bin' capture -s {1} -b {3} --format=vt --trim 2>&1 | sed 's/[[:space:]]*$//' | awk '{s=\$0; gsub(/\033\[[0-9;]*[a-zA-Z]/, \"\", s); if (s ~ /[^[:space:]]/) p=NR; a[NR]=\$0} END{for(i=1;i<=p;i++) print a[i]}' | tail -n 60; else echo '(empty window)'; fi" \
+    --preview-window='right:65%:nowrap:follow' \
+  || true
+)"
+
+[ -n "$selection" ] || exit 0
+
+IFS=$'\t' read -r session_id window_id _block_id _label <<<"$selection"
+
+client_id="${REX_CLIENT:-}"
+if [ -z "$client_id" ]; then
+  client_id="$(rex client ls --json | jq -r '(.clients // [])[] | select(.info.kind == "app") | .client_id' | head -n 1)"
+fi
+
+if [ -n "$client_id" ]; then
+  rex -C "$client_id" do session.select session_id="$session_id" window_id="$window_id" >/dev/null
+else
+  rex do session.select session_id="$session_id" window_id="$window_id" >/dev/null
+fi
