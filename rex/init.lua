@@ -140,3 +140,46 @@ rex.action{
 
 rex.bind("alt+shift+s", "session_picker")
 rex.bind("nav/shift+s", "session_picker")
+
+-- tmux / Herdr-style Ctrl+a prefix for Vi Copy Mode and scrollback in $EDITOR
+rex.bind("ctrl+a>[", "pane.copy_mode.enter")
+rex.bind("ctrl+a>v", "pane.copy_mode.enter")
+rex.bind("alt+v", "pane.copy_mode.enter")
+rex.bind("ctrl+a>ctrl+a", "pane.send_key", { key = "ctrl+a" })
+
+rex.action{
+  name = "edit_scrollback",
+  title = "Edit Scrollback in Neovim",
+  description = "Capture the focused pane's scrollback and open it in Neovim",
+  keywords = "scrollback copy nvim editor visual",
+  run = function(ctx, args)
+    local tmp = string.format("/tmp/rex-scrollback-%d.txt", os.time())
+    local r, err = rex.exec({ "sh", "-c", string.format(
+      'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$HOME/.local/share/mise/shims:$PATH"; rex capture -s %q -b %q --format=text --trim > %q',
+      ctx.session_id or "",
+      ctx.block_id or "",
+      tmp
+    ) })
+    if r == nil then error(err, 0) end
+    if not r.ok then error(r.stderr, 0) end
+
+    local _, layer_err = rex.session.new_layer{
+      bounds = { 0.05, 0.05, 0.9, 0.85 },
+      focus = true,
+      layout = rex.layout.block{
+        flavor = "com.superlogical.terminal.shell",
+        label = "Scrollback",
+        options = {
+          command = { "sh", "-c", string.format(
+            'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$HOME/.local/share/mise/shims:$PATH"; "${EDITOR:-nvim}" + %q; rm -f %q',
+            tmp,
+            tmp
+          ) },
+        },
+      },
+    }
+    if layer_err ~= nil then error(layer_err, 0) end
+  end,
+}
+
+rex.bind("ctrl+a>e", "edit_scrollback")
