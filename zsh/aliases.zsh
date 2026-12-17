@@ -33,6 +33,7 @@ alias kdp='kubectl describe pod'
 alias kl='kubectl logs'
 alias klf='kubectl logs -f'
 alias ke='kubectl exec -it'
+alias kpf='kubectl port-forward'
 
 if command -v kubectl >/dev/null 2>&1 && (( $+functions[compdef] )); then
   source <(kubectl completion zsh)
