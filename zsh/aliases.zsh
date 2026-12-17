@@ -34,6 +34,17 @@ alias ke='kubectl exec -it -n'
 alias kpf='kubectl port-forward -n'
 
 if command -v kubectl >/dev/null 2>&1 && (( $+functions[compdef] )); then
-  source <(kubectl completion zsh)
+  _kubectl_run_with_timeout() {
+    /usr/bin/perl -e '
+      my $pid = fork();
+      if ($pid == 0) { exec @ARGV; exit 127 }
+      $SIG{ALRM} = sub { kill 9, $pid; waitpid($pid, 0); exit 124 };
+      alarm 2;
+      waitpid($pid, 0);
+      alarm 0;
+      exit($? >> 8);
+    ' -- "$@"
+  }
+  source <(kubectl completion zsh | command sed 's|out=$(eval ${requestComp} 2>/dev/null)|out=$(_kubectl_run_with_timeout /bin/zsh -fc "${requestComp}" 2>/dev/null)|')
   compdef k=kubectl
 fi
