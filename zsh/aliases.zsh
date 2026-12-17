@@ -18,7 +18,6 @@ alias gcl='git clone'
 # Kubernetes
 alias k='kubectl'
 alias kgp='kubectl get pods -n'
-alias kgpa='kubectl get pods -A'
 alias kgd='kubectl get deployments -n'
 alias kgs='kubectl get svc -n'
 alias kgn='kubectl get nodes'
