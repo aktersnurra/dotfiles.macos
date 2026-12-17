@@ -33,14 +33,6 @@ alias klf='kubectl logs -f -n'
 alias ke='kubectl exec -it -n'
 alias kpf='kubectl port-forward -n'
 
-kubectl() {
-  if [[ -z "${HTTPS_PROXY:-}${https_proxy:-}" ]] && /usr/bin/nc -z 127.0.0.1 9000 2>/dev/null; then
-    HTTPS_PROXY=http://127.0.0.1:9000 command kubectl "$@"
-  else
-    command kubectl "$@"
-  fi
-}
-
 if command -v kubectl >/dev/null 2>&1 && (( $+functions[compdef] )); then
   _kubectl_run_with_timeout() {
     local proxy_env=()
